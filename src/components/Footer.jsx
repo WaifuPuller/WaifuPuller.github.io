@@ -1,5 +1,6 @@
 import { ArrowUpRight, Mail } from 'lucide-react';
 import { profile } from '../data/profile';
+import { ClipReveal } from './ClipReveal';
 import { GitHubIcon } from './GitHubIcon';
 
 export function Footer() {
@@ -9,20 +10,24 @@ export function Footer() {
   return (
     <footer id="footer" className="bg-[#09090B] py-16 md:py-20">
       <div className="mx-auto max-w-6xl px-6 md:px-10">
-        <div className="mb-10 flex items-center justify-between gap-4">
-          <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#A1A1AA]">
-            {footer.index} // {footer.label}
-          </span>
-          <span className="h-px flex-1 bg-[#27272A]" aria-hidden="true" />
-        </div>
+        <ClipReveal>
+          <div className="mb-10 flex items-center justify-between gap-4">
+            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#A1A1AA]">
+              {footer.index} // {footer.label}
+            </span>
+            <span className="h-px flex-1 bg-[#27272A]" aria-hidden="true" />
+          </div>
+        </ClipReveal>
 
         <div className="flex flex-col justify-between gap-10 md:flex-row md:items-end">
-          <div>
-            <h2 className="font-display text-2xl font-semibold tracking-tight text-[#F4F4F5]">
-              {footer.heading}
-            </h2>
-            <p className="mt-3 max-w-md text-sm text-[#A1A1AA]">{footer.note}</p>
-          </div>
+          <ClipReveal delay={0.06}>
+            <div>
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-[#F4F4F5]">
+                {footer.heading}
+              </h2>
+              <p className="mt-3 max-w-md text-sm text-[#A1A1AA]">{footer.note}</p>
+            </div>
+          </ClipReveal>
 
           <div className="flex flex-wrap items-center gap-4">
             <a

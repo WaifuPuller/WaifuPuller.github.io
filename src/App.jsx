@@ -4,7 +4,7 @@ import 'lenis/dist/lenis.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Navbar } from './components/Navbar';
-import { HeroSection } from './components/Hero';
+import { HeroSection } from './components/HeroSection';
 import { FeaturedGenieSection } from './components/FeaturedGenie';
 import { ProjectsCylinderSection } from './components/ProjectsCylinder';
 import { FooterSection } from './components/Footer';

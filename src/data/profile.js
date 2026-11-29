@@ -2,9 +2,9 @@ export const profile = {
   identity: {
     monogram: 'AS',
     name: 'A. S.',
-    role: 'Software Engineer',
-    status: 'System Architecture Initialized',
-    location: 'GitHub Pages · Production Ready',
+    role: 'CS & AI Engineer / Developer Tools Builder',
+    status: 'Available for Select Engineering Work',
+    location: 'Remote · Worldwide',
   },
   socials: {
     github: {
@@ -20,9 +20,9 @@ export const profile = {
   },
   hero: {
     index: '00',
-    eyebrow: 'PORTFOLIO // ARCHITECTURE',
-    headline: 'Minimalist engineering & interactive systems.',
-    bio: 'Editorial developer portfolio scaffolded with React, Vite, Tailwind CSS, Lenis smooth scroll, and GSAP ScrollTrigger synchronization.',
+    eyebrow: 'SYSTEMS & INTERFACE',
+    headlineLines: ['CS & AI Engineer.', 'Developer Tools Builder.'],
+    bio: 'Architecting applied AI pipelines, CLI instrumentation, and minimal software interfaces built for speed, determinism, and editorial clarity.',
     ctaPrimary: {
       label: 'Featured Work',
       target: '#featured-genie',
@@ -30,6 +30,21 @@ export const profile = {
     ctaSecondary: {
       label: 'Selected Projects',
       target: '#projects',
+    },
+    metadata: {
+      location: {
+        label: 'LOCATION',
+        value: 'Remote · Worldwide',
+      },
+      focus: {
+        label: 'CURRENT FOCUS',
+        value: 'AI Systems & Dev Tooling',
+      },
+      scroll: {
+        label: 'INDEX',
+        value: 'Scroll to explore',
+        target: '#featured-genie',
+      },
     },
   },
   featuredGenie: {
