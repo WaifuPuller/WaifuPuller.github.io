@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Terminal } from 'lucide-react';
 import { profile } from '../data/profile';
 import { ClipReveal } from './ClipReveal';
+import { CrimsonXMark } from './CrimsonMark';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -61,27 +62,75 @@ const GENIE_VERTEX_SHADER = /* glsl */ `
 
 const GENIE_FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D uTexture;
+  uniform float uVelocity;
 
   varying vec2 vUv;
   varying float vPinch;
   varying float vProgress;
 
   void main() {
-    vec4 texColor = texture2D(uTexture, vUv);
-    float edgeShade = 1.0 - vPinch * 0.18;
-    float alpha = texColor.a * (1.0 - smoothstep(0.85, 1.0, vProgress));
+    float vel = clamp(abs(uVelocity), 0.0, 1.0);
+    float glitchGate = smoothstep(0.05, 0.35, vel);
 
-    gl_FragColor = vec4(texColor.rgb * edgeShade, alpha);
+    // Razor-thin horizontal static/glitch tear lines driven by scroll velocity
+    float bandId = floor(vUv.y * 140.0);
+    float sliceSeed = fract(sin(bandId * 127.1 + floor(vProgress * 72.0) * 311.7) * 43758.5453);
+    float tearMask = step(0.935, sliceSeed) * glitchGate;
+    float dir = uVelocity >= 0.0 ? 1.0 : -1.0;
+    float tearShift = tearMask * (0.018 + (sliceSeed - 0.935) * 0.35) * dir;
+
+    vec2 baseUv = vec2(clamp(vUv.x + tearShift, 0.0, 1.0), vUv.y);
+
+    // Horizontal chromatic aberration (crimson / ivory RGB split) during fast scroll
+    float splitOffset = vel * 0.016 * (1.0 + tearMask * 2.2);
+    vec2 uvR = vec2(clamp(baseUv.x + splitOffset, 0.0, 1.0), baseUv.y);
+    vec2 uvB = vec2(clamp(baseUv.x - splitOffset, 0.0, 1.0), baseUv.y);
+
+    vec4 sampleCenter = texture2D(uTexture, baseUv);
+    float r = texture2D(uTexture, uvR).r;
+    float g = sampleCenter.g;
+    float b = texture2D(uTexture, uvB).b;
+
+    vec3 rgbSplit = vec3(r + splitOffset * 4.0 * tearMask, g, b);
+    vec3 color = mix(sampleCenter.rgb, rgbSplit, smoothstep(0.02, 0.25, vel));
+
+    // Brief blood-ember static flash along torn scanlines
+    color = mix(color, vec3(0.95, 0.12, 0.26), tearMask * 0.32);
+
+    // Dark crimson Balemoon edge vignette closing inward as uProgress increases
+    vec2 edgeDist = min(vUv, 1.0 - vUv);
+    float edgeMask = 1.0 - smoothstep(0.0, 0.24, min(edgeDist.x, edgeDist.y));
+    float progressVignette = smoothstep(0.04, 0.82, vProgress);
+    vec3 balemoonEdge = vec3(0.32, 0.02, 0.07);
+    color = mix(color, balemoonEdge, edgeMask * progressVignette * 0.65);
+
+    float edgeShade = 1.0 - vPinch * 0.16;
+    float alpha = sampleCenter.a * (1.0 - smoothstep(0.85, 1.0, vProgress));
+
+    gl_FragColor = vec4(color * edgeShade, alpha);
   }
 `;
 
 const TONE_COLORS = {
-  command: '#F4F4F5',
-  muted: '#A1A1AA',
-  crimson: '#EF4444',
-  accent: '#D4D4D8',
-  ok: '#F4F4F5',
+  command: '#F4F2EE',
+  muted: '#9898A2',
+  crimson: '#FF1E42',
+  accent: '#D6D4D0',
+  ok: '#F4F2EE',
 };
+
+function drawCrimsonSigil(ctx, cx, cy, size, color) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(cx - size, cy - size);
+  ctx.lineTo(cx + size, cy + size);
+  ctx.moveTo(cx + size, cy - size);
+  ctx.lineTo(cx - size, cy + size);
+  ctx.stroke();
+  ctx.restore();
+}
 
 function drawShowcaseTexture(canvas, data) {
   const width = 1600;
@@ -92,12 +141,12 @@ function drawShowcaseTexture(canvas, data) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  // Base dark charcoal surface
-  ctx.fillStyle = '#121215';
+  // Base surface (#0E0E12)
+  ctx.fillStyle = '#0E0E12';
   ctx.fillRect(0, 0, width, height);
 
   // Subtle architectural grid lines
-  ctx.strokeStyle = 'rgba(39, 39, 42, 0.45)';
+  ctx.strokeStyle = 'rgba(35, 35, 41, 0.5)';
   ctx.lineWidth = 1;
   for (let x = 200; x < width; x += 200) {
     ctx.beginPath();
@@ -106,85 +155,104 @@ function drawShowcaseTexture(canvas, data) {
     ctx.stroke();
   }
 
-  // Outer muted grey frame + top crimson rule
-  ctx.strokeStyle = '#27272A';
+  // Outer muted ash frame + Balemoon crimson top hairline
+  ctx.strokeStyle = '#232329';
   ctx.lineWidth = 2;
   ctx.strokeRect(1, 1, width - 2, height - 2);
 
-  ctx.fillStyle = '#B91C1C';
-  ctx.fillRect(0, 0, width, 4);
+  ctx.fillStyle = '#C8102E';
+  ctx.fillRect(0, 0, width, 3);
 
-  // Top metadata header strip
-  ctx.fillStyle = '#09090B';
-  ctx.fillRect(2, 4, width - 4, 72);
-  ctx.strokeStyle = '#27272A';
-  ctx.lineWidth = 1.5;
+  // Crimson corner L-brackets for editorial framing
+  ctx.strokeStyle = '#C8102E';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(0, 76);
-  ctx.lineTo(width, 76);
+  ctx.moveTo(1, 34);
+  ctx.lineTo(1, 1);
+  ctx.lineTo(34, 1);
+  ctx.moveTo(width - 34, 1);
+  ctx.lineTo(width - 1, 1);
+  ctx.lineTo(width - 1, 34);
+  ctx.moveTo(1, height - 34);
+  ctx.lineTo(1, height - 1);
+  ctx.lineTo(34, height - 1);
+  ctx.moveTo(width - 34, height - 1);
+  ctx.lineTo(width - 1, height - 1);
+  ctx.lineTo(width - 1, height - 34);
   ctx.stroke();
 
-  // Crimson square badge + label
-  ctx.fillStyle = '#B91C1C';
-  ctx.fillRect(64, 33, 12, 12);
+  // Top metadata header strip (#060608)
+  ctx.fillStyle = '#060608';
+  ctx.fillRect(2, 3, width - 4, 74);
+  ctx.strokeStyle = '#232329';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(0, 77);
+  ctx.lineTo(width, 77);
+  ctx.stroke();
 
-  ctx.fillStyle = '#F4F4F5';
-  ctx.font = '500 20px "JetBrains Mono", monospace';
+  // Crimson X corner sigil + badge text
+  drawCrimsonSigil(ctx, 70, 40, 7, '#FF1E42');
+
+  ctx.fillStyle = '#F4F2EE';
+  ctx.font = '500 19px "JetBrains Mono", monospace';
   ctx.textBaseline = 'middle';
-  ctx.fillText(data.badge, 92, 40);
+  ctx.fillText(data.badge, 94, 41);
 
-  ctx.fillStyle = '#A1A1AA';
+  // Top-right corner sigil + latency readout
+  ctx.fillStyle = '#9898A2';
   ctx.textAlign = 'right';
-  ctx.fillText(data.metrics[2]?.value ?? '', width - 64, 40);
+  ctx.fillText(data.metrics[2]?.value ?? '', width - 94, 41);
   ctx.textAlign = 'left';
+  drawCrimsonSigil(ctx, width - 70, 40, 7, '#C8102E');
 
-  // Main title & tagline
-  ctx.fillStyle = '#F4F4F5';
-  ctx.font = '600 84px "Space Grotesk", "Inter", sans-serif';
+  // Main title & tagline in Cinzel + stark ivory
+  ctx.fillStyle = '#F4F2EE';
+  ctx.font = '600 84px "Cinzel", Georgia, serif';
   ctx.textBaseline = 'top';
-  ctx.fillText(data.title, 64, 132, width - 128);
+  ctx.fillText(data.title, 64, 128, width - 128);
 
-  ctx.fillStyle = '#B91C1C';
-  ctx.fillRect(64, 232, 64, 3);
+  ctx.fillStyle = '#C8102E';
+  ctx.fillRect(64, 226, 76, 2);
 
-  ctx.fillStyle = '#F4F4F5';
-  ctx.font = '500 32px "Space Grotesk", "Inter", sans-serif';
-  ctx.fillText(data.tagline, 64, 256, width - 128);
+  ctx.fillStyle = '#F4F2EE';
+  ctx.font = '500 30px "Cinzel", Georgia, serif';
+  ctx.fillText(data.tagline, 64, 250, width - 128);
 
-  ctx.fillStyle = '#A1A1AA';
-  ctx.font = '400 22px "Inter", sans-serif';
-  ctx.fillText(data.subtitle, 64, 306, width - 128);
+  ctx.fillStyle = '#9898A2';
+  ctx.font = '400 21px "Inter", sans-serif';
+  ctx.fillText(data.subtitle, 64, 304, width - 128);
 
-  // Embedded terminal frame
+  // Embedded terminal frame (#060608)
   const termX = 64;
-  const termY = 380;
+  const termY = 378;
   const termW = width - 128;
-  const termH = 420;
+  const termH = 422;
 
-  ctx.fillStyle = '#09090B';
+  ctx.fillStyle = '#060608';
   ctx.fillRect(termX, termY, termW, termH);
-  ctx.strokeStyle = '#27272A';
+  ctx.strokeStyle = '#232329';
   ctx.lineWidth = 2;
   ctx.strokeRect(termX, termY, termW, termH);
 
   // Terminal header strip
-  ctx.fillStyle = '#121215';
+  ctx.fillStyle = '#0E0E12';
   ctx.fillRect(termX + 1, termY + 1, termW - 2, 46);
-  ctx.strokeStyle = '#27272A';
+  ctx.strokeStyle = '#232329';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(termX, termY + 47);
   ctx.lineTo(termX + termW, termY + 47);
   ctx.stroke();
 
-  ctx.fillStyle = '#71717A';
+  ctx.fillStyle = '#9898A2';
   ctx.font = '500 17px "JetBrains Mono", monospace';
   ctx.textBaseline = 'middle';
   ctx.fillText('TERMINAL // STAGED DIFF TRIAGE', termX + 28, termY + 24);
 
-  ctx.fillStyle = '#B91C1C';
+  ctx.fillStyle = '#FF1E42';
   ctx.textAlign = 'right';
-  ctx.fillText('LOCAL MODE', termX + termW - 28, termY + 24);
+  ctx.fillText('LOCAL ENGINE', termX + termW - 28, termY + 24);
   ctx.textAlign = 'left';
 
   // Terminal log lines
@@ -193,16 +261,16 @@ function drawShowcaseTexture(canvas, data) {
     const lineY = termY + 96 + idx * 62;
     const isCrimson = line.tone === 'crimson';
 
-    ctx.fillStyle = isCrimson ? '#B91C1C' : '#71717A';
+    ctx.fillStyle = isCrimson ? '#FF1E42' : '#9898A2';
     ctx.fillText(line.prefix, termX + 28, lineY);
 
-    ctx.fillStyle = TONE_COLORS[line.tone] ?? '#F4F4F5';
+    ctx.fillStyle = TONE_COLORS[line.tone] ?? '#F4F2EE';
     ctx.fillText(line.text, termX + 64, lineY, termW - 96);
   });
 
   // Bottom metrics bar
   const footerY = 852;
-  ctx.strokeStyle = '#27272A';
+  ctx.strokeStyle = '#232329';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(0, footerY);
@@ -219,12 +287,12 @@ function drawShowcaseTexture(canvas, data) {
       ctx.stroke();
     }
 
-    ctx.fillStyle = '#71717A';
+    ctx.fillStyle = '#9898A2';
     ctx.font = '500 16px "JetBrains Mono", monospace';
     ctx.textBaseline = 'top';
     ctx.fillText(metric.label, cellX + 48, footerY + 34, colWidth - 80);
 
-    ctx.fillStyle = '#F4F4F5';
+    ctx.fillStyle = '#F4F2EE';
     ctx.font = '500 22px "JetBrains Mono", monospace';
     ctx.fillText(metric.value, cellX + 48, footerY + 66, colWidth - 80);
   });
@@ -267,7 +335,6 @@ export function FeaturedGenieSection() {
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
     camera.position.z = 3.0;
 
-    // Offscreen 2D canvas texture for sharp zero-asset rendering
     const textureCanvas = document.createElement('canvas');
     drawShowcaseTexture(textureCanvas, featuredGenie);
 
@@ -394,7 +461,7 @@ export function FeaturedGenieSection() {
     <section
       id="featured-genie"
       ref={sectionRef}
-      className="relative h-[145vh] border-b border-[#27272A] bg-[#09090B] md:h-[200vh]"
+      className="relative h-[145vh] border-b border-[#232329] bg-[#060608] md:h-[200vh]"
     >
       <div
         ref={stageRef}
@@ -403,13 +470,16 @@ export function FeaturedGenieSection() {
         <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pt-20 md:px-10 md:pt-24">
           <ClipReveal>
             <div className="flex items-center justify-between gap-4">
-              <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#A1A1AA]">
-                {featuredGenie.index} // {featuredGenie.label}
+              <span className="inline-flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.2em] text-[#9898A2]">
+                <CrimsonXMark className="h-2.5 w-2.5 text-[#C8102E]" strokeWidth={2} />
+                <span>
+                  {featuredGenie.roman} // {featuredGenie.label}
+                </span>
               </span>
-              <span className="h-px flex-1 bg-[#27272A]" aria-hidden="true" />
+              <span className="h-px flex-1 bg-[#232329]" aria-hidden="true" />
               <span
                 ref={progressReadoutRef}
-                className="font-mono text-xs uppercase tracking-[0.2em] text-[#A1A1AA]"
+                className="font-mono text-xs uppercase tracking-[0.2em] text-[#9898A2]"
               >
                 WARP // 000%
               </span>
@@ -425,26 +495,26 @@ export function FeaturedGenieSection() {
           />
         ) : (
           <div className="relative z-10 mx-auto my-auto w-full max-w-4xl px-6">
-            <article className="border border-[#27272A] bg-[#121215] p-8">
-              <div className="mb-4 inline-flex items-center gap-2 font-mono text-xs text-[#A1A1AA]">
-                <Terminal className="h-3.5 w-3.5 text-[#B91C1C]" />
+            <article className="border border-[#232329] bg-[#0E0E12] p-8">
+              <div className="mb-4 inline-flex items-center gap-2 font-mono text-xs text-[#9898A2]">
+                <Terminal className="h-3.5 w-3.5 text-[#C8102E]" />
                 <span>{featuredGenie.badge}</span>
               </div>
-              <h2 className="font-display text-4xl font-semibold text-[#F4F4F5]">
+              <h2 className="font-display text-4xl font-semibold text-[#F4F2EE]">
                 {featuredGenie.title}
               </h2>
-              <p className="mt-2 font-mono text-sm text-[#A1A1AA]">{featuredGenie.tagline}</p>
-              <p className="mt-4 text-sm text-[#A1A1AA]">{featuredGenie.description}</p>
+              <p className="mt-2 font-mono text-sm text-[#9898A2]">{featuredGenie.tagline}</p>
+              <p className="mt-4 text-sm text-[#9898A2]">{featuredGenie.description}</p>
             </article>
           </div>
         )}
 
         <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-6 md:px-10 md:pb-8">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#27272A] bg-[#09090B]/90 pt-4 backdrop-blur-sm">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#232329] bg-[#060608]/90 pt-4 backdrop-blur-sm">
             <div>
-              <h2 className="font-display text-lg font-medium tracking-tight text-[#F4F4F5]">
+              <h2 className="font-display text-lg font-medium tracking-wide text-[#F4F2EE]">
                 {featuredGenie.title}{' '}
-                <span className="font-mono text-xs font-normal text-[#A1A1AA]">
+                <span className="font-mono text-xs font-normal tracking-normal text-[#9898A2]">
                   — {featuredGenie.tagline}
                 </span>
               </h2>
@@ -452,17 +522,17 @@ export function FeaturedGenieSection() {
             </div>
 
             <div className="flex items-center gap-6">
-              <span className="hidden font-mono text-[11px] uppercase tracking-[0.2em] text-[#71717A] sm:inline">
+              <span className="hidden font-mono text-[11px] uppercase tracking-[0.2em] text-[#9898A2] sm:inline">
                 {featuredGenie.scrollHint}
               </span>
               <a
                 href={featuredGenie.cta.href}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="inline-flex items-center gap-2 border border-[#27272A] bg-[#121215] px-4 py-2 font-mono text-xs uppercase tracking-widest text-[#F4F4F5] transition-colors hover:border-[#B91C1C]"
+                className="inline-flex items-center gap-2 border border-[#232329] bg-[#0E0E12] px-4 py-2 font-mono text-xs uppercase tracking-widest text-[#F4F2EE] transition-colors hover:border-[#C8102E]"
               >
                 <span>{featuredGenie.cta.label}</span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-[#B91C1C]" />
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#FF1E42]" />
               </a>
             </div>
           </div>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Layers, X } from 'lucide-react';
 import { profile } from '../data/profile';
 import { ClipReveal } from './ClipReveal';
+import { CrimsonXMark } from './CrimsonMark';
 import { GitHubIcon } from './GitHubIcon';
 
 const ANGLE_STEP = 60;
@@ -44,16 +45,13 @@ export function ProjectsCylinderSection() {
     activeIdx: 0,
   });
 
-  const spinToIndex = useCallback(
-    (targetIdx) => {
-      const state = physicsRef.current;
-      const desired = -targetIdx * ANGLE_STEP;
-      const diff = ((((desired - state.currentAngle) % 360) + 540) % 360) - 180;
-      state.velocity = 0;
-      state.targetAngle = state.currentAngle + diff;
-    },
-    []
-  );
+  const spinToIndex = useCallback((targetIdx) => {
+    const state = physicsRef.current;
+    const desired = -targetIdx * ANGLE_STEP;
+    const diff = ((((desired - state.currentAngle) % 360) + 540) % 360) - 180;
+    state.velocity = 0;
+    state.targetAngle = state.currentAngle + diff;
+  }, []);
 
   const spinByStep = useCallback((direction) => {
     const state = physicsRef.current;
@@ -62,7 +60,6 @@ export function ProjectsCylinderSection() {
     state.targetAngle = snappedBase - direction * ANGLE_STEP;
   }, []);
 
-  // Responsive cylinder radius
   useEffect(() => {
     const handleResize = () => {
       setRadius(getResponsiveRadius(window.innerWidth));
@@ -73,7 +70,6 @@ export function ProjectsCylinderSection() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Main requestAnimationFrame physics & depth dimming loop
   useEffect(() => {
     let rafId = 0;
 
@@ -123,13 +119,13 @@ export function ProjectsCylinderSection() {
     return () => window.cancelAnimationFrame(rafId);
   }, [projectCount]);
 
-  // Horizontal & Shift+Wheel scrolling on cylinder stage
   useEffect(() => {
     const stageEl = stageRef.current;
     if (!stageEl) return undefined;
 
     const handleWheel = (event) => {
-      const isHorizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY) && Math.abs(event.deltaX) > 0;
+      const isHorizontal =
+        Math.abs(event.deltaX) > Math.abs(event.deltaY) && Math.abs(event.deltaX) > 0;
       const isShiftScroll = event.shiftKey && Math.abs(event.deltaY) > 0;
 
       if (!isHorizontal && !isShiftScroll) return;
@@ -145,7 +141,6 @@ export function ProjectsCylinderSection() {
     return () => stageEl.removeEventListener('wheel', handleWheel);
   }, []);
 
-  // Global pointer drag listeners while pointer is held down
   useEffect(() => {
     const handlePointerMove = (event) => {
       const state = physicsRef.current;
@@ -180,7 +175,6 @@ export function ProjectsCylinderSection() {
     };
   }, []);
 
-  // Close drawer on Escape
   useEffect(() => {
     if (selectedIndex === null) return undefined;
 
@@ -242,17 +236,20 @@ export function ProjectsCylinderSection() {
   return (
     <section
       id="projects"
-      className="relative border-b border-[#27272A] bg-[#09090B] py-16 md:py-32"
+      className="relative border-b border-[#232329] bg-[#060608] py-16 md:py-32"
     >
       <div className="mx-auto max-w-6xl px-6 md:px-10">
         <ClipReveal>
           <div className="mb-10 flex items-center justify-between gap-4">
-            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#A1A1AA]">
-              {projectsCylinder.index} // {projectsCylinder.label}
+            <span className="inline-flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.2em] text-[#9898A2]">
+              <CrimsonXMark className="h-2.5 w-2.5 text-[#C8102E]" strokeWidth={2} />
+              <span>
+                {projectsCylinder.roman} // {projectsCylinder.label}
+              </span>
             </span>
-            <span className="h-px flex-1 bg-[#27272A]" aria-hidden="true" />
-            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#A1A1AA]">
-              {activeProject.id} / {String(projectCount).padStart(2, '0')}
+            <span className="h-px flex-1 bg-[#232329]" aria-hidden="true" />
+            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#9898A2]">
+              DOSSIER {activeProject.roman} / VI
             </span>
           </div>
         </ClipReveal>
@@ -260,10 +257,10 @@ export function ProjectsCylinderSection() {
         <ClipReveal delay={0.06}>
           <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <h2 className="font-display text-3xl font-semibold tracking-tight text-[#F4F4F5] sm:text-4xl">
+              <h2 className="font-display text-3xl font-semibold tracking-tight text-[#F4F2EE] sm:text-4xl">
                 {projectsCylinder.title}
               </h2>
-              <p className="mt-3 font-mono text-sm text-[#A1A1AA]">
+              <p className="mt-3 font-mono text-sm text-[#9898A2]">
                 {projectsCylinder.subtitle}
               </p>
             </div>
@@ -272,16 +269,16 @@ export function ProjectsCylinderSection() {
               <button
                 type="button"
                 onClick={() => spinByStep(-1)}
-                aria-label="Previous project"
-                className="inline-flex h-10 w-10 items-center justify-center border border-[#27272A] bg-[#121215] text-[#F4F4F5] transition-colors hover:border-[#B91C1C]"
+                aria-label="Previous dossier"
+                className="inline-flex h-10 w-10 items-center justify-center border border-[#232329] bg-[#0E0E12] text-[#F4F2EE] transition-colors hover:border-[#C8102E]"
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 onClick={() => spinByStep(1)}
-                aria-label="Next project"
-                className="inline-flex h-10 w-10 items-center justify-center border border-[#27272A] bg-[#121215] text-[#F4F4F5] transition-colors hover:border-[#B91C1C]"
+                aria-label="Next dossier"
+                className="inline-flex h-10 w-10 items-center justify-center border border-[#232329] bg-[#0E0E12] text-[#F4F2EE] transition-colors hover:border-[#C8102E]"
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
@@ -294,7 +291,7 @@ export function ProjectsCylinderSection() {
       <div
         ref={stageRef}
         role="region"
-        aria-label="3D Project Cylinder Carousel"
+        aria-label="3D Project Dossier Cylinder Carousel"
         data-cursor="interactive"
         tabIndex={0}
         onPointerDown={handleStagePointerDown}
@@ -332,61 +329,77 @@ export function ProjectsCylinderSection() {
                   onClick={() => handleCardClick(index)}
                   aria-label={
                     isFront
-                      ? `Open details for ${project.title}`
-                      : `Focus ${project.title}`
+                      ? `Open dossier for ${project.title}`
+                      : `Focus dossier ${project.roman}: ${project.title}`
                   }
-                  className={`group flex h-full w-full flex-col justify-between border bg-[#121215] p-4 text-left transition-colors sm:p-5 md:p-6 ${
+                  className={`group relative flex h-full w-full flex-col justify-between border bg-[#0E0E12] p-4 text-left transition-colors sm:p-5 md:p-6 ${
                     isFront
-                      ? 'border-[#B91C1C]'
-                      : 'border-[#27272A] hover:border-[#71717A]'
+                      ? 'border-[#C8102E] shadow-[0_0_24px_-8px_rgba(200,16,46,0.45)]'
+                      : 'border-[#232329] hover:border-[#9898A2]'
                   }`}
                 >
+                  {isFront && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[#FF1E42]"
+                    />
+                  )}
+
                   <div>
-                    <div className="mb-5 flex items-center justify-between border-b border-[#27272A] pb-3 font-mono text-[11px] uppercase tracking-widest text-[#A1A1AA]">
+                    <div className="mb-4 flex items-center justify-between border-b border-[#232329] pb-3">
                       <span className="inline-flex items-center gap-2">
                         <span
-                          aria-hidden="true"
-                          className={`inline-block h-1.5 w-1.5 ${
-                            isFront ? 'bg-[#B91C1C]' : 'bg-[#27272A]'
+                          className={`font-display text-base font-semibold tracking-wider sm:text-lg ${
+                            isFront ? 'text-[#F4F2EE]' : 'text-[#9898A2]'
                           }`}
-                        />
-                        {project.id}
+                        >
+                          {project.roman}
+                        </span>
+                        {isFront && (
+                          <CrimsonXMark
+                            className="h-2.5 w-2.5 text-[#FF1E42]"
+                            strokeWidth={2.2}
+                          />
+                        )}
                       </span>
-                      <span>{project.year}</span>
+
+                      <span className="font-mono text-[11px] uppercase tracking-widest text-[#9898A2]">
+                        {project.year}
+                      </span>
                     </div>
 
-                    <span className="block font-mono text-[11px] uppercase tracking-[0.18em] text-[#71717A]">
+                    <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#9898A2]">
                       {project.category}
                     </span>
 
-                    <h3 className="mt-2 font-display text-xl font-semibold tracking-tight text-[#F4F4F5] sm:text-2xl">
+                    <h3 className="mt-2 font-display text-lg font-semibold tracking-tight text-[#F4F2EE] sm:text-xl md:text-2xl">
                       {project.title}
                     </h3>
 
-                    <p className="mt-2 font-mono text-xs leading-relaxed text-[#A1A1AA]">
+                    <p className="mt-2 font-mono text-xs leading-relaxed text-[#9898A2]">
                       {project.subtitle}
                     </p>
                   </div>
 
-                  <div className="border-t border-[#27272A] pt-4">
-                    <div className="mb-4 flex flex-wrap gap-1.5">
+                  <div className="border-t border-[#232329] pt-4">
+                    <div className="mb-3 flex flex-wrap gap-1.5">
                       {project.stack.slice(0, 3).map((tech) => (
                         <span
                           key={tech}
-                          className="border border-[#27272A] bg-[#09090B] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]"
+                          className="border border-[#232329] bg-[#060608] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#9898A2]"
                         >
                           {tech}
                         </span>
                       ))}
                     </div>
 
-                    <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-widest text-[#F4F4F5]">
-                      <span>{isFront ? 'Inspect Spec' : 'Bring to Front'}</span>
+                    <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-widest text-[#F4F2EE]">
+                      <span>{isFront ? 'Inspect Dossier' : 'Rotate to Front'}</span>
                       <ArrowUpRight
                         className={`h-3.5 w-3.5 transition-transform duration-200 ${
                           isFront
-                            ? 'text-[#B91C1C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
-                            : 'text-[#71717A]'
+                            ? 'text-[#FF1E42] group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
+                            : 'text-[#9898A2]'
                         }`}
                       />
                     </div>
@@ -406,24 +419,24 @@ export function ProjectsCylinderSection() {
               key={project.id}
               type="button"
               onClick={() => spinToIndex(index)}
-              aria-label={`Select ${project.title}`}
-              className={`border px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider transition-colors ${
+              aria-label={`Select dossier ${project.roman}: ${project.title}`}
+              className={`border px-3 py-1 font-display text-xs tracking-wider transition-colors ${
                 index === activeIndex
-                  ? 'border-[#B91C1C] bg-[#B91C1C] text-[#F4F4F5]'
-                  : 'border-[#27272A] bg-[#121215] text-[#A1A1AA] hover:border-[#71717A] hover:text-[#F4F4F5]'
+                  ? 'border-[#C8102E] bg-[#C8102E] text-[#F4F2EE]'
+                  : 'border-[#232329] bg-[#0E0E12] text-[#9898A2] hover:border-[#9898A2] hover:text-[#F4F2EE]'
               }`}
             >
-              {project.id}
+              {project.roman}
             </button>
           ))}
         </div>
 
-        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#71717A]">
+        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#9898A2]">
           {projectsCylinder.interactionHint}
         </span>
       </div>
 
-      {/* Slide-Over Project Detail Drawer */}
+      {/* Slide-Over Project Dossier Drawer */}
       {selectedProject && (
         <div
           className="fixed inset-0 z-50 flex justify-end"
@@ -433,65 +446,65 @@ export function ProjectsCylinderSection() {
         >
           <div
             onClick={() => setSelectedIndex(null)}
-            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm"
             aria-hidden="true"
           />
 
           <aside
             data-lenis-prevent
-            className="relative z-10 flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto border-l border-[#27272A] bg-[#09090B] p-8 md:p-10"
+            className="relative z-10 flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto border-l border-[#232329] bg-[#060608] p-8 md:p-10"
           >
             <div>
-              <div className="flex items-center justify-between border-b border-[#27272A] pb-5">
-                <div className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.2em] text-[#A1A1AA]">
-                  <span className="inline-block h-2 w-2 bg-[#B91C1C]" aria-hidden="true" />
+              <div className="flex items-center justify-between border-b border-[#232329] pb-5">
+                <div className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.2em] text-[#9898A2]">
+                  <CrimsonXMark className="h-2.5 w-2.5 text-[#FF1E42]" strokeWidth={2} />
                   <span>
-                    {selectedProject.id} // {selectedProject.category}
+                    DOSSIER {selectedProject.roman} // {selectedProject.category}
                   </span>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setSelectedIndex(null)}
-                  aria-label="Close project details"
-                  className="inline-flex h-9 w-9 items-center justify-center border border-[#27272A] bg-[#121215] text-[#F4F4F5] transition-colors hover:border-[#B91C1C]"
+                  aria-label="Close dossier"
+                  className="inline-flex h-9 w-9 items-center justify-center border border-[#232329] bg-[#0E0E12] text-[#F4F2EE] transition-colors hover:border-[#C8102E]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               <div className="mt-8">
-                <span className="font-mono text-xs uppercase tracking-[0.18em] text-[#71717A]">
-                  YEAR // {selectedProject.year}
+                <span className="font-mono text-xs uppercase tracking-[0.18em] text-[#9898A2]">
+                  ARCHIVE YEAR // {selectedProject.year}
                 </span>
                 <h3
                   id="drawer-project-title"
-                  className="mt-2 font-display text-3xl font-semibold tracking-tight text-[#F4F4F5]"
+                  className="mt-2 font-display text-3xl font-semibold tracking-tight text-[#F4F2EE]"
                 >
                   {selectedProject.title}
                 </h3>
-                <p className="mt-2 font-mono text-sm text-[#A1A1AA]">
+                <p className="mt-2 font-mono text-sm text-[#9898A2]">
                   {selectedProject.subtitle}
                 </p>
 
-                <p className="mt-6 text-sm leading-relaxed text-[#D4D4D8]">
+                <p className="mt-6 text-sm leading-relaxed text-[#F4F2EE]/85">
                   {selectedProject.summary}
                 </p>
 
-                <div className="mt-8 border-t border-[#27272A] pt-6">
-                  <div className="mb-4 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-[#A1A1AA]">
-                    <Layers className="h-3.5 w-3.5 text-[#B91C1C]" />
+                <div className="mt-8 border-t border-[#232329] pt-6">
+                  <div className="mb-4 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-[#9898A2]">
+                    <Layers className="h-3.5 w-3.5 text-[#C8102E]" />
                     <span>Architecture Notes</span>
                   </div>
                   <ul className="space-y-3">
                     {selectedProject.highlights.map((item) => (
                       <li
                         key={item}
-                        className="flex items-start gap-3 text-sm leading-relaxed text-[#A1A1AA]"
+                        className="flex items-start gap-3 text-sm leading-relaxed text-[#9898A2]"
                       >
-                        <span
-                          aria-hidden="true"
-                          className="mt-2 inline-block h-1 w-1 shrink-0 bg-[#B91C1C]"
+                        <CrimsonXMark
+                          className="mt-1.5 h-2 w-2 shrink-0 text-[#C8102E]"
+                          strokeWidth={2.2}
                         />
                         <span>{item}</span>
                       </li>
@@ -499,15 +512,15 @@ export function ProjectsCylinderSection() {
                   </ul>
                 </div>
 
-                <div className="mt-8 border-t border-[#27272A] pt-6">
-                  <span className="mb-3 block font-mono text-xs uppercase tracking-[0.18em] text-[#A1A1AA]">
+                <div className="mt-8 border-t border-[#232329] pt-6">
+                  <span className="mb-3 block font-mono text-xs uppercase tracking-[0.18em] text-[#9898A2]">
                     Stack
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {selectedProject.stack.map((tech) => (
                       <span
                         key={tech}
-                        className="border border-[#27272A] bg-[#121215] px-3 py-1 font-mono text-xs text-[#F4F4F5]"
+                        className="border border-[#232329] bg-[#0E0E12] px-3 py-1 font-mono text-xs text-[#F4F2EE]"
                       >
                         {tech}
                       </span>
@@ -517,21 +530,21 @@ export function ProjectsCylinderSection() {
               </div>
             </div>
 
-            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#27272A] pt-6">
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#232329] pt-6">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => handleDrawerStep(-1)}
-                  aria-label="Previous project in drawer"
-                  className="inline-flex h-10 w-10 items-center justify-center border border-[#27272A] bg-[#121215] text-[#F4F4F5] transition-colors hover:border-[#B91C1C]"
+                  aria-label="Previous dossier"
+                  className="inline-flex h-10 w-10 items-center justify-center border border-[#232329] bg-[#0E0E12] text-[#F4F2EE] transition-colors hover:border-[#C8102E]"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDrawerStep(1)}
-                  aria-label="Next project in drawer"
-                  className="inline-flex h-10 w-10 items-center justify-center border border-[#27272A] bg-[#121215] text-[#F4F4F5] transition-colors hover:border-[#B91C1C]"
+                  aria-label="Next dossier"
+                  className="inline-flex h-10 w-10 items-center justify-center border border-[#232329] bg-[#0E0E12] text-[#F4F2EE] transition-colors hover:border-[#C8102E]"
                 >
                   <ArrowRight className="h-4 w-4" />
                 </button>
@@ -541,7 +554,7 @@ export function ProjectsCylinderSection() {
                 href={selectedProject.repoHref}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="inline-flex items-center gap-2 border border-[#B91C1C] bg-[#B91C1C] px-4 py-2.5 font-mono text-xs uppercase tracking-widest text-[#F4F4F5] transition-colors hover:bg-[#991B1B]"
+                className="inline-flex items-center gap-2 border border-[#C8102E] bg-[#C8102E] px-4 py-2.5 font-mono text-xs uppercase tracking-widest text-[#F4F2EE] transition-colors hover:border-[#FF1E42] hover:bg-[#FF1E42]"
               >
                 <GitHubIcon className="h-4 w-4" />
                 <span>{projectsCylinder.drawerCtaLabel}</span>

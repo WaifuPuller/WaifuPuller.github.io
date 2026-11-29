@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import { CrimsonXMark } from './CrimsonMark';
 
 const INTERACTIVE_SELECTOR =
   'a, button, [role="button"], input, textarea, select, [data-cursor="interactive"]';
 
 export function CustomCursor() {
   const cursorRef = useRef(null);
+  const reticleRef = useRef(null);
+  const ringRef = useRef(null);
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
@@ -29,53 +32,45 @@ export function CustomCursor() {
 
   useEffect(() => {
     if (!enabled) return undefined;
-    const dotEl = cursorRef.current;
-    if (!dotEl) return undefined;
+    const cursorEl = cursorRef.current;
+    const reticleEl = reticleRef.current;
+    const ringEl = ringRef.current;
+    if (!cursorEl || !reticleEl || !ringEl) return undefined;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const lerp = prefersReducedMotion ? 1 : 0.22;
+    const lerp = prefersReducedMotion ? 1 : 0.24;
 
     const state = {
       targetX: -100,
       targetY: -100,
       currentX: -100,
       currentY: -100,
-      scale: 1,
-      targetScale: 1,
       visible: false,
       interactive: false,
-      dragging: false,
+      activeMode: 'idle',
     };
 
     let rafId = 0;
 
-    const applyVisualState = () => {
+    const syncMode = () => {
       const isDragging = document.body.dataset.cursorDragging === 'true';
-      if (isDragging !== state.dragging) {
-        state.dragging = isDragging;
-      }
+      const nextMode = isDragging ? 'dragging' : state.interactive ? 'interactive' : 'idle';
 
-      if (state.dragging) {
-        state.targetScale = 2.6;
-        dotEl.dataset.mode = 'dragging';
-      } else if (state.interactive) {
-        state.targetScale = 2.1;
-        dotEl.dataset.mode = 'interactive';
-      } else {
-        state.targetScale = 1;
-        dotEl.dataset.mode = 'idle';
+      if (nextMode !== state.activeMode) {
+        state.activeMode = nextMode;
+        reticleEl.dataset.mode = nextMode;
+        ringEl.dataset.mode = nextMode;
       }
     };
 
     const tick = () => {
-      applyVisualState();
+      syncMode();
 
       state.currentX += (state.targetX - state.currentX) * lerp;
       state.currentY += (state.targetY - state.currentY) * lerp;
-      state.scale += (state.targetScale - state.scale) * 0.18;
 
-      dotEl.style.opacity = state.visible ? '1' : '0';
-      dotEl.style.transform = `translate3d(${state.currentX.toFixed(2)}px, ${state.currentY.toFixed(2)}px, 0) translate(-50%, -50%) scale(${state.scale.toFixed(3)})`;
+      cursorEl.style.opacity = state.visible ? '1' : '0';
+      cursorEl.style.transform = `translate3d(${state.currentX.toFixed(2)}px, ${state.currentY.toFixed(2)}px, 0) translate(-50%, -50%)`;
 
       rafId = window.requestAnimationFrame(tick);
     };
@@ -120,9 +115,21 @@ export function CustomCursor() {
     <div
       ref={cursorRef}
       aria-hidden="true"
-      data-mode="idle"
-      className="pointer-events-none fixed top-0 left-0 z-[9999] h-2.5 w-2.5 rounded-full border border-[#F4F4F5] bg-[#F4F4F5] opacity-0 transition-colors duration-150 data-[mode=dragging]:border-[#B91C1C] data-[mode=dragging]:bg-[#B91C1C]/25 data-[mode=interactive]:border-[#F4F4F5] data-[mode=interactive]:bg-[#F4F4F5]/15"
-    />
+      className="pointer-events-none fixed top-0 left-0 z-[9999] flex items-center justify-center opacity-0"
+    >
+      <span
+        ref={ringRef}
+        data-mode="idle"
+        className="pointer-events-none absolute h-7 w-7 rounded-full border border-[#C8102E] opacity-0 scale-50 transition-all duration-200 ease-out data-[mode=interactive]:scale-100 data-[mode=interactive]:opacity-85 data-[mode=dragging]:scale-[1.15] data-[mode=dragging]:border-[#FF1E42] data-[mode=dragging]:opacity-100"
+      />
+      <span
+        ref={reticleRef}
+        data-mode="idle"
+        className="pointer-events-none inline-flex items-center justify-center text-[#FF1E42] transition-transform duration-200 ease-out data-[mode=interactive]:rotate-45 data-[mode=dragging]:rotate-45"
+      >
+        <CrimsonXMark className="h-3.5 w-3.5" strokeWidth={1.75} />
+      </span>
+    </div>
   );
 }
 

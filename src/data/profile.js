@@ -30,6 +30,7 @@ export const profile = {
   },
   hero: {
     index: '00',
+    roman: '0',
     eyebrow: 'SYSTEMS & INTERFACE',
     headlineLines: ['CS & AI Engineer.', 'Developer Tools Builder.'],
     bio: 'Architecting applied AI pipelines, CLI instrumentation, and minimal software interfaces built for speed, determinism, and editorial clarity.',
@@ -59,6 +60,7 @@ export const profile = {
   },
   featuredGenie: {
     index: '01',
+    roman: 'I',
     label: 'FEATURED SYSTEM',
     badge: 'FEATURED // CLI TOOLING',
     title: 'diffvet',
@@ -86,14 +88,16 @@ export const profile = {
   },
   projectsCylinder: {
     index: '02',
-    label: 'PROJECT INDEX',
+    roman: 'II',
+    label: 'DOSSIER ARCHIVE',
     title: 'Selected Engineering Work',
-    subtitle: 'Drag horizontally, scroll sideways, or step through the 3D cylinder archive.',
-    interactionHint: 'DRAG / SHIFT+WHEEL / CLICK FRONT CARD',
+    subtitle: 'Drag horizontally, scroll sideways, or inspect each technical dossier.',
+    interactionHint: 'DRAG / SHIFT+WHEEL / CLICK ACTIVE DOSSIER',
     drawerCtaLabel: 'Open GitHub Profile',
     items: [
       {
         id: '01',
+        roman: 'I',
         title: 'diffvet',
         subtitle: 'TypeScript CLI for AI git diff triage',
         category: 'CLI // AI TOOLING',
@@ -110,6 +114,7 @@ export const profile = {
       },
       {
         id: '02',
+        roman: 'II',
         title: 'MemoLint',
         subtitle: 'Agent-memory powered CLI code reviewer',
         category: 'DEVTOOLS // AGENTS',
@@ -126,6 +131,7 @@ export const profile = {
       },
       {
         id: '03',
+        roman: 'III',
         title: 'Deepfake Speech Detection',
         subtitle: 'ResNet50 spectrogram anti-spoofing research',
         category: 'ML RESEARCH // AUDIO',
@@ -142,6 +148,7 @@ export const profile = {
       },
       {
         id: '04',
+        roman: 'IV',
         title: 'Full-Stack E-Commerce',
         subtitle: 'React, Spring Boot, PostgreSQL, Razorpay',
         category: 'FULL-STACK // COMMERCE',
@@ -158,6 +165,7 @@ export const profile = {
       },
       {
         id: '05',
+        roman: 'V',
         title: 'WavLM Feature Pipeline',
         subtitle: 'Multiprocessing PyTorch audio extraction',
         category: 'SYSTEMS // ML DATA',
@@ -174,6 +182,7 @@ export const profile = {
       },
       {
         id: '06',
+        roman: 'VI',
         title: 'Student Management System',
         subtitle: 'Java / SQL full-stack app',
         category: 'APPLICATION // SQL',
@@ -192,6 +201,7 @@ export const profile = {
   },
   footer: {
     index: '03',
+    roman: 'III',
     label: 'CONNECTION',
     heading: 'Engineered for clarity. Ready to ship.',
     note: 'Open to systems engineering, AI developer tools, and full-stack product collaborations.',

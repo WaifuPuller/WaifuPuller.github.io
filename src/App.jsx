@@ -54,7 +54,11 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-[#F4F4F5]">
+    <div className="min-h-screen bg-[#060608] text-[#F4F2EE]">
+      <div
+        aria-hidden="true"
+        className="balemoon-grain pointer-events-none fixed inset-0 z-[60] opacity-[0.03]"
+      />
       <CustomCursor />
       <Navbar onNavigate={handleNavigate} />
 

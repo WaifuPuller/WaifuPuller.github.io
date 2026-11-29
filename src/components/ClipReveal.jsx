@@ -10,7 +10,7 @@ const CLIP_PATHS = {
     to: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',
   },
   diagonal: {
-    from: 'polygon(0% 145%, 100% 100%, 100% 100%, 0% 145%)',
+    from: 'polygon(0% 165%, 100% 100%, 100% 100%, 0% 165%)',
     to: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',
   },
 };
@@ -27,6 +27,8 @@ export function ClipReveal({
   as: Component = 'div',
 }) {
   const elementRef = useRef(null);
+  const slashRef = useRef(null);
+  const isDiagonal = variant === 'diagonal';
 
   useEffect(() => {
     const element = elementRef.current;
@@ -44,45 +46,77 @@ export function ClipReveal({
           y: 0,
           opacity: 1,
         });
+        if (slashRef.current) {
+          gsap.set(slashRef.current, { opacity: 0 });
+        }
         return;
       }
 
-      const tweenConfig = {
-        clipPath: clip.to,
-        y: 0,
-        duration,
+      const tl = gsap.timeline({
         delay,
-        ease: 'power4.out',
-        clearProps: 'willChange',
-      };
+        scrollTrigger: triggerOnMount
+          ? undefined
+          : {
+              trigger: element,
+              start,
+              once: true,
+            },
+      });
 
-      if (!triggerOnMount) {
-        tweenConfig.scrollTrigger = {
-          trigger: element,
-          start,
-          once: true,
-        };
-      }
-
-      gsap.fromTo(
+      tl.fromTo(
         element,
         {
           clipPath: clip.from,
           y: yOffset,
           willChange: 'clip-path, transform',
         },
-        tweenConfig
+        {
+          clipPath: clip.to,
+          y: 0,
+          duration: isDiagonal ? Math.min(duration, 0.9) : duration,
+          ease: 'power4.out',
+          clearProps: 'willChange',
+        },
+        0
       );
+
+      if (isDiagonal && slashRef.current) {
+        tl.fromTo(
+          slashRef.current,
+          {
+            scaleX: 0,
+            opacity: 0.95,
+            transformOrigin: 'right center',
+          },
+          {
+            scaleX: 1,
+            opacity: 0,
+            duration: 0.65,
+            ease: 'power3.out',
+          },
+          0
+        );
+      }
     }, elementRef);
 
     return () => {
       ctx.revert();
     };
-  }, [variant, triggerOnMount, delay, duration, yOffset, start]);
+  }, [variant, isDiagonal, triggerOnMount, delay, duration, yOffset, start]);
 
   return (
-    <Component ref={elementRef} className={className}>
+    <Component
+      ref={elementRef}
+      className={isDiagonal ? `relative ${className}`.trim() : className}
+    >
       {children}
+      {isDiagonal && (
+        <span
+          ref={slashRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-[#FF1E42] opacity-0"
+        />
+      )}
     </Component>
   );
 }

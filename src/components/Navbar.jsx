@@ -1,5 +1,6 @@
 import { Mail } from 'lucide-react';
 import { profile } from '../data/profile';
+import { CrimsonXMark } from './CrimsonMark';
 import { GitHubIcon } from './GitHubIcon';
 
 export function Navbar({ onNavigate }) {
@@ -12,7 +13,7 @@ export function Navbar({ onNavigate }) {
   };
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-[#27272A] bg-[#09090B]/95 backdrop-blur-sm">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-[#232329] bg-[#060608]/95 backdrop-blur-sm">
       <nav
         aria-label="Primary navigation"
         className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 md:px-10"
@@ -20,12 +21,12 @@ export function Navbar({ onNavigate }) {
         <a
           href="#hero"
           onClick={(e) => handleAnchorClick(e, '#hero')}
-          className="group inline-flex items-center gap-2 font-display text-lg font-semibold tracking-tight text-[#F4F4F5] transition-colors hover:text-white"
+          className="group inline-flex items-center gap-2.5 font-display text-lg font-semibold tracking-[0.14em] text-[#F4F2EE] transition-colors hover:text-white"
         >
           <span>{identity.monogram}</span>
-          <span
-            aria-hidden="true"
-            className="inline-block h-1.5 w-1.5 bg-[#B91C1C] transition-transform duration-200 group-hover:scale-125"
+          <CrimsonXMark
+            className="h-2.5 w-2.5 text-[#C8102E] transition-transform duration-300 group-hover:rotate-45 group-hover:text-[#FF1E42]"
+            strokeWidth={2}
           />
         </a>
 
@@ -35,20 +36,20 @@ export function Navbar({ onNavigate }) {
             target="_blank"
             rel="noreferrer noopener"
             aria-label={socials.github.label}
-            className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#A1A1AA] transition-colors hover:text-[#F4F4F5]"
+            className="group inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#9898A2] transition-colors hover:text-[#F4F2EE]"
           >
-            <GitHubIcon className="h-4 w-4" />
+            <GitHubIcon className="h-4 w-4 transition-colors group-hover:text-[#FF1E42]" />
             <span className="hidden sm:inline">{socials.github.label}</span>
           </a>
 
-          <span aria-hidden="true" className="h-3.5 w-px bg-[#27272A]" />
+          <span aria-hidden="true" className="h-3.5 w-px bg-[#232329]" />
 
           <a
             href={socials.email.href}
             aria-label={socials.email.label}
-            className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#A1A1AA] transition-colors hover:text-[#F4F4F5]"
+            className="group inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#9898A2] transition-colors hover:text-[#F4F2EE]"
           >
-            <Mail className="h-4 w-4" />
+            <Mail className="h-4 w-4 transition-colors group-hover:text-[#FF1E42]" />
             <span className="hidden sm:inline">{socials.email.label}</span>
           </a>
         </div>
