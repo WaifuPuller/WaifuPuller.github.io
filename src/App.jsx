@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { FeaturedGenieSection } from './components/FeaturedGenieSection';
-import { ProjectsCylinderSection } from './components/ProjectsCylinder';
+import { ProjectsCylinderSection } from './components/ProjectsCylinderSection';
 import { FooterSection } from './components/Footer';
 
 gsap.registerPlugin(ScrollTrigger);
