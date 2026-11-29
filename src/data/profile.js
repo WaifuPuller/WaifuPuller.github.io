@@ -12,6 +12,16 @@ export const profile = {
       handle: 'github.com/WaifuPuller',
       href: 'https://github.com/WaifuPuller',
     },
+    npm: {
+      label: 'npm',
+      handle: 'npmjs.com',
+      href: 'https://www.npmjs.com',
+    },
+    x: {
+      label: 'X',
+      handle: 'x.com',
+      href: 'https://x.com',
+    },
     email: {
       label: 'Email',
       address: 'hello@example.com',
@@ -183,8 +193,9 @@ export const profile = {
   footer: {
     index: '03',
     label: 'CONNECTION',
-    heading: 'Direct Channels',
-    note: 'Built with React, Vite, Tailwind CSS, Lenis, and GSAP.',
+    heading: 'Engineered for clarity. Ready to ship.',
+    note: 'Open to systems engineering, AI developer tools, and full-stack product collaborations.',
     copyright: 'AS',
+    colophon: 'React · Vite · Three.js · GSAP · Lenis',
   },
 };

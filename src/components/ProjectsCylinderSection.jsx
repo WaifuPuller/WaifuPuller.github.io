@@ -12,8 +12,9 @@ const WHEEL_SENSITIVITY = 0.22;
 
 function getResponsiveRadius(width) {
   if (width >= 1024) return 420;
-  if (width >= 640) return 340;
-  return 240;
+  if (width >= 768) return 340;
+  if (width >= 480) return 245;
+  return 195;
 }
 
 export function ProjectsCylinderSection() {
@@ -163,6 +164,7 @@ export function ProjectsCylinderSection() {
       const state = physicsRef.current;
       if (!state.isDragging) return;
       state.isDragging = false;
+      delete document.body.dataset.cursorDragging;
       setIsDraggingUI(false);
     };
 
@@ -171,6 +173,7 @@ export function ProjectsCylinderSection() {
     window.addEventListener('pointercancel', handlePointerUp);
 
     return () => {
+      delete document.body.dataset.cursorDragging;
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('pointercancel', handlePointerUp);
@@ -199,6 +202,9 @@ export function ProjectsCylinderSection() {
     state.lastX = event.clientX;
     state.dragDistance = 0;
     state.velocity = 0;
+    if (event.pointerType !== 'touch') {
+      document.body.dataset.cursorDragging = 'true';
+    }
     setIsDraggingUI(true);
   };
 
@@ -236,7 +242,7 @@ export function ProjectsCylinderSection() {
   return (
     <section
       id="projects"
-      className="relative border-b border-[#27272A] bg-[#09090B] py-24 md:py-32"
+      className="relative border-b border-[#27272A] bg-[#09090B] py-16 md:py-32"
     >
       <div className="mx-auto max-w-6xl px-6 md:px-10">
         <ClipReveal>
@@ -289,6 +295,7 @@ export function ProjectsCylinderSection() {
         ref={stageRef}
         role="region"
         aria-label="3D Project Cylinder Carousel"
+        data-cursor="interactive"
         tabIndex={0}
         onPointerDown={handleStagePointerDown}
         onKeyDown={handleStageKeyDown}
@@ -297,7 +304,7 @@ export function ProjectsCylinderSection() {
           perspectiveOrigin: '50% 50%',
           touchAction: 'pan-y',
         }}
-        className={`relative mx-auto h-[410px] w-full max-w-6xl select-none overflow-hidden outline-none sm:h-[440px] ${
+        className={`relative mx-auto h-[340px] w-full max-w-6xl select-none overflow-hidden outline-none sm:h-[380px] md:h-[440px] ${
           isDraggingUI ? 'cursor-grabbing' : 'cursor-grab'
         }`}
       >
@@ -318,7 +325,7 @@ export function ProjectsCylinderSection() {
                   transform: `rotateY(${index * ANGLE_STEP}deg) translateZ(${radius}px)`,
                   backfaceVisibility: 'visible',
                 }}
-                className="absolute h-[330px] w-[228px] sm:h-[350px] sm:w-[280px] lg:w-[336px]"
+                className="absolute h-[296px] w-[196px] sm:h-[320px] sm:w-[244px] md:h-[350px] md:w-[290px] lg:w-[336px]"
               >
                 <button
                   type="button"
@@ -328,7 +335,7 @@ export function ProjectsCylinderSection() {
                       ? `Open details for ${project.title}`
                       : `Focus ${project.title}`
                   }
-                  className={`group flex h-full w-full flex-col justify-between border bg-[#121215] p-6 text-left transition-colors ${
+                  className={`group flex h-full w-full flex-col justify-between border bg-[#121215] p-4 text-left transition-colors sm:p-5 md:p-6 ${
                     isFront
                       ? 'border-[#B91C1C]'
                       : 'border-[#27272A] hover:border-[#71717A]'

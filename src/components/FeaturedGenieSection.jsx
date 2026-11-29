@@ -394,7 +394,7 @@ export function FeaturedGenieSection() {
     <section
       id="featured-genie"
       ref={sectionRef}
-      className="relative h-[200vh] border-b border-[#27272A] bg-[#09090B]"
+      className="relative h-[145vh] border-b border-[#27272A] bg-[#09090B] md:h-[200vh]"
     >
       <div
         ref={stageRef}
@@ -440,7 +440,7 @@ export function FeaturedGenieSection() {
         )}
 
         <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-6 md:px-10 md:pb-8">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#27272A] bg-[#09090B]/90 pt-4 backdrop-blur-xs">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#27272A] bg-[#09090B]/90 pt-4 backdrop-blur-sm">
             <div>
               <h2 className="font-display text-lg font-medium tracking-tight text-[#F4F4F5]">
                 {featuredGenie.title}{' '}

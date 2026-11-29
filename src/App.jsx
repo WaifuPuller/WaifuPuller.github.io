@@ -3,11 +3,12 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { CustomCursor } from './components/CustomCursor';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { FeaturedGenieSection } from './components/FeaturedGenieSection';
 import { ProjectsCylinderSection } from './components/ProjectsCylinderSection';
-import { FooterSection } from './components/Footer';
+import { FooterSection } from './components/FooterSection';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -54,6 +55,7 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#09090B] text-[#F4F4F5]">
+      <CustomCursor />
       <Navbar onNavigate={handleNavigate} />
 
       <main>

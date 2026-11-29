@@ -14,7 +14,7 @@ export function HeroSection({ onNavigate }) {
   return (
     <section
       id="hero"
-      className="relative flex min-h-screen flex-col justify-between border-b border-[#27272A] pt-28 pb-10 md:pt-36 md:pb-12"
+      className="relative flex min-h-screen flex-col justify-between border-b border-[#27272A] pt-24 pb-8 md:pt-36 md:pb-12"
     >
       <div className="mx-auto w-full max-w-6xl px-6 md:px-10">
         <ClipReveal triggerOnMount delay={0.05}>
@@ -33,7 +33,7 @@ export function HeroSection({ onNavigate }) {
         </ClipReveal>
       </div>
 
-      <div className="mx-auto my-auto w-full max-w-6xl px-6 py-16 md:px-10 md:py-20">
+      <div className="mx-auto my-auto w-full max-w-6xl px-6 py-10 md:px-10 md:py-20">
         <ClipReveal triggerOnMount delay={0.12}>
           <p className="mb-5 font-mono text-xs uppercase tracking-[0.2em] text-[#A1A1AA]">
             {identity.name} — {identity.role}
