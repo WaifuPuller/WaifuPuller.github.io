@@ -49,12 +49,30 @@ export const profile = {
   },
   featuredGenie: {
     index: '01',
-    label: 'FEATURED HIGHLIGHT',
-    title: 'Featured Genie Section',
-    subtitle: 'Primary showcase placeholder ready for spotlight architecture.',
+    label: 'FEATURED SYSTEM',
+    badge: 'FEATURED // CLI TOOLING',
+    title: 'diffvet',
+    tagline: 'Zero-API-Key AI Git Diff Triage CLI',
+    subtitle: 'Local-first static analysis & AI hunk triage inside your terminal.',
     description:
-      'Reserved structural container for the flagship case study, system metrics, and interactive breakdown.',
-    metadata: ['SECTION: FEATURED_GENIE', 'SURFACE: #121215', 'STATUS: READY'],
+      'Triage pull requests, flag high-risk hunks, and catch subtle regressions in milliseconds before code ever hits CI—with zero external API keys.',
+    scrollHint: 'SCROLL TO WARP',
+    metrics: [
+      { label: 'RUNTIME', value: 'Zero-API-Key Local Engine' },
+      { label: 'ENGINE', value: 'AST + Git Hunk Scoring' },
+      { label: 'LATENCY', value: '< 120ms Triage Pass' },
+    ],
+    terminalLines: [
+      { prefix: '$', text: 'diffvet scan --staged --strict', tone: 'command' },
+      { prefix: '›', text: 'Parsed 14 hunks across 4 modified modules', tone: 'muted' },
+      { prefix: '!', text: 'HIGH  src/auth/session.ts:48  missing token expiry guard', tone: 'crimson' },
+      { prefix: '~', text: 'WARN  src/api/rateLimit.ts:19 fallback window widened', tone: 'accent' },
+      { prefix: '✓', text: 'TRIAGE SUMMARY: 1 blocker · 1 warning · 0 API calls', tone: 'ok' },
+    ],
+    cta: {
+      label: 'Inspect Repository',
+      href: 'https://github.com/WaifuPuller',
+    },
   },
   projectsCylinder: {
     index: '02',

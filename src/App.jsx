@@ -5,7 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
-import { FeaturedGenieSection } from './components/FeaturedGenie';
+import { FeaturedGenieSection } from './components/FeaturedGenieSection';
 import { ProjectsCylinderSection } from './components/ProjectsCylinder';
 import { FooterSection } from './components/Footer';
 
@@ -41,8 +41,10 @@ export function App() {
   }, []);
 
   const handleNavigate = (target) => {
+    const offset = target === '#featured-genie' ? 0 : -64;
+
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, { offset: -64 });
+      lenisRef.current.scrollTo(target, { offset });
       return;
     }
 
