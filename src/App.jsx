@@ -1,0 +1,68 @@
+import { useEffect, useRef } from 'react';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Navbar } from './components/Navbar';
+import { HeroSection } from './components/Hero';
+import { FeaturedGenieSection } from './components/FeaturedGenie';
+import { ProjectsCylinderSection } from './components/ProjectsCylinder';
+import { FooterSection } from './components/Footer';
+
+gsap.registerPlugin(ScrollTrigger);
+
+export function App() {
+  const lenisRef = useRef(null);
+
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
+
+    lenisRef.current = lenis;
+    lenis.on('scroll', ScrollTrigger.update);
+
+    const updateLenis = (time) => {
+      lenis.raf(time * 1000);
+    };
+
+    gsap.ticker.add(updateLenis);
+    gsap.ticker.lagSmoothing(0);
+    ScrollTrigger.refresh();
+
+    return () => {
+      gsap.ticker.remove(updateLenis);
+      lenis.off('scroll', ScrollTrigger.update);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  const handleNavigate = (target) => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(target, { offset: -64 });
+      return;
+    }
+
+    const element = document.querySelector(target);
+    element?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  return (
+    <div className="min-h-screen bg-[#09090B] text-[#F4F4F5]">
+      <Navbar onNavigate={handleNavigate} />
+
+      <main>
+        <HeroSection onNavigate={handleNavigate} />
+        <FeaturedGenieSection />
+        <ProjectsCylinderSection />
+      </main>
+
+      <FooterSection />
+    </div>
+  );
+}
+
+export default App;
